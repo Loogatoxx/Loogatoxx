@@ -11,8 +11,8 @@ I build with AI. I've been using **Claude Code** daily since May 2026. I write t
 
 I'm also open about the method. Every project keeps a `historique_prompts.md` file, a log of what I asked the AI and why. You can read exactly how each project was built.
 
-> **Now:** making my workflow reusable as Claude Code skills, hooks and plugins → `claude-code-workflows` (coming soon)
-> **Learning:** reading my own codebases line by line, focusing on Kotlin and Swift
+> **Now:** making my workflow reusable as Claude Code skills, hooks and plugins → `claude-code-workflows` (coming soon)<br>
+> **Learning:** reading my own codebases line by line, focusing on Kotlin and Swift<br>
 > **Next:** a development internship in Portugal, from February 2027
 
 ---
