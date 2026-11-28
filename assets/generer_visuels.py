@@ -1,51 +1,25 @@
 #!/usr/bin/env python3
 """Génère les visuels du profil, en thème clair et sombre, dans le style de la bannière :
-  - frise.svg     : une frise d'azulejos qui sert de séparateur entre les sections ;
-  - methode.svg   : la méthode de travail comme une architecture (fiches, terminal, pont MCP, contrôles) ;
-  - cards/*.svg   : une carte par projet, chacune avec son carreau signature (motif propre au projet),
-                    et une grande carte « vitrine » pour chaque projet montré en GIF (gifs/*.gif).
+  - methode.svg         : la méthode de travail comme une architecture (fiches, terminal, pont MCP, contrôles) ;
+  - methode-mobile.svg  : la même méthode en six étapes empilées, lisible sur un téléphone ;
+  - tuiles/*.svg        : le carreau signature d'un projet, seul, qui sert de puce dans la liste du README.
 
 Pourquoi des SVG générés : GitHub n'autorise ni CSS ni JavaScript dans un README, mais il
-affiche les images SVG, animations CSS comprises. On réutilise le carreau de la bannière pour
-que toute la page parle le même langage visuel, et on régénère tout d'une commande.
+affiche les images SVG, animations CSS comprises.
+
+Pourquoi le texte des projets n'est plus dans des cartes SVG : sur téléphone, GitHub réduit
+chaque image à la largeur de l'écran, et un texte dessiné dans une image tombait à 4 ou 5 px.
+Le texte vit maintenant dans le README (Markdown), les images ne portent plus que du dessin,
+sauf le schéma, qui a donc une version mobile à part.
 
 Usage : python3 assets/generer_visuels.py
 """
 from pathlib import Path
-from textwrap import wrap
 
-from generer_banniere import MONO, SANS, THEMES, carreau
+from generer_banniere import MONO, SANS, THEMES, carreau, carreau_signature, echapper
 
 ICI = Path(__file__).parent
 T = 64  # côté du carreau d'origine ; on le met à l'échelle avec transform="scale()"
-
-# Les projets vedettes : (fichier, nom, lien, résumé, stack, carreau accent ?)
-PROJETS = [
-    ("rouages", "Rouages", "https://github.com/Loogatoxx/Rouages",
-     "Clockwork 3D tower defense built in five days by a team of AI agents: Claude leads, Codex codes, Gemini designs.",
-     "Godot 4.7 · GDScript · 146 tests", True),
-    ("claude-code-workflows", "claude-code-workflows", "https://github.com/Loogatoxx/claude-code-workflows",
-     "My Claude Code setup as a plugin marketplace: multi-AI bridge, token economy, a hook that blocks leaked secrets.",
-     "Claude Code · Shell · Python", True),
-    ("appmixer", "AppMixer", "https://github.com/Loogatoxx/AppMixer",
-     "Per-app volume mixer for macOS, from 0 to 200 %, with no kernel driver. I use it every day.",
-     "Swift · SwiftUI · Core Audio", False),
-    ("onzer", "Onzer", "https://github.com/Loogatoxx/Onzer",
-     "100 % local, offline music player with an on-device recommendation engine that learns your taste.",
-     "Rust · Tauri 2 · React", False),
-    ("gosaver", "GoSaver", "https://github.com/Loogatoxx/GoSaver",
-     "A storage atlas for macOS: your disk drawn as a map you can explore, clean up and migrate.",
-     "Swift · SwiftUI · RealityKit", False),
-    ("lysto", "Lysto", "https://github.com/Loogatoxx/Lysto",
-     "Browser extension that spots the show you're watching on any streaming site and resumes it later.",
-     "JavaScript · WebExtensions", False),
-    ("pokerogue-bot", "pokerogue-bot", "https://github.com/Loogatoxx/pokerogue-bot",
-     "A reinforcement-learning agent that plays PokeRogue and explains each of its decisions.",
-     "Python · PyTorch · TypeScript", False),
-    ("gridrunner", "GRIDRUNNER", "https://github.com/Loogatoxx/gridrunner",
-     "Hacker-terminal web game: a virtual file system, a command parser and a five-mission campaign.",
-     "Vanilla JS · playable online", False),
-]
 
 STYLE_COMMUN = """
     .t { opacity: 0; transform-box: fill-box; transform-origin: center;
@@ -67,27 +41,6 @@ def defs(c: dict) -> str:
             f'<g id="carreau-accent">{carreau(c, c["accent"])}</g>')
 
 
-# ---------- Frise ----------
-def frise(c: dict) -> str:
-    """Une rangée de petits carreaux qui s'efface vers les bords : un séparateur discret."""
-    L, H, t = 1280, 30, 30
-    n = L // t + 1
-    tuiles = "".join(tuile(c, i * t, 0, t, accent=(i == n // 2), delai=0.1 + abs(i - n // 2) * 0.03)
-                     for i in range(n))
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {L} {H}" width="{L}" height="{H}" role="img" aria-label="">
-  <style>{STYLE_COMMUN}</style>
-  <defs>{defs(c)}
-    <linearGradient id="bords" x1="0" x2="1">
-      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity="1"/>
-      <stop offset=".75" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    </linearGradient>
-    <mask id="fondu"><rect width="{L}" height="{H}" fill="url(#bords)"/></mask>
-  </defs>
-  <g mask="url(#fondu)" opacity=".75">{tuiles}</g>
-</svg>
-'''
-
-
 # ---------- Méthode de travail ----------
 # Chaque étape a sa propre forme (fiche, fenêtre, pile de documents, terminal, pont MCP, chaîne de
 # contrôle) et montre les vrais outils : le schéma doit se lire comme une architecture, pas comme une frise.
@@ -99,7 +52,7 @@ TERMINAL = {
 
 def _t(x, y, s, taille=14, couleur="#000", police=SANS, gras=False, ancre=None, extra=""):
     """Un texte SVG ; les caractères spéciaux XML sont échappés."""
-    s = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    s = echapper(s)
     g = ' font-weight="700"' if gras else ""
     a = f' text-anchor="{ancre}"' if ancre else ""
     return f'<text x="{x}" y="{y}" font-family="{police}" font-size="{taille}" fill="{couleur}"{g}{a}{extra}>{s}</text>'
@@ -183,8 +136,9 @@ def methode(c: dict, theme: str = "light") -> str:
     for i, op in enumerate((1, .45, .3)):
         m.append(f'<circle cx="{857 + i * 13}" cy="56" r="4" fill="{a if i == 0 else term["doux"]}" fill-opacity="{op}"/>')
     m.append(_t(1066, 60, "codex", 12, term["doux"], MONO, ancre="end"))
-    m.append(f'<text x="854" y="88" font-family="{MONO}" font-size="13" fill="{term["texte"]}">'
-             f'<tspan fill="{a}">$</tspan> codex_bridge.sh write</text>')
+    # textLength impose la largeur du texte : le curseur tombe juste quelle que soit la police du système.
+    m.append(f'<text x="854" y="88" font-family="{MONO}" font-size="13" fill="{term["texte"]}" textLength="180" '
+             f'lengthAdjust="spacing"><tspan fill="{a}">$</tspan> codex_bridge.sh write</text>')
     m.append(f'<rect class="curseur" x="1043" y="77" width="8" height="14" fill="{term["texte"]}"/>')
     m += [_t(854, 110, "sandbox: workspace-write", 13, term["doux"], MONO),
           _t(854, 131, "network: off · MCP: off", 13, term["doux"], MONO),
@@ -248,142 +202,71 @@ def methode(c: dict, theme: str = "light") -> str:
 '''
 
 
-# ---------- Cartes de projets : un carreau signature par projet ----------
-# Chaque projet a son propre carreau : même cadre d'azulejo (quarts de cercle aux coins, losange),
-# mais un motif central qui dit ce que fait le projet. On garde la DA sans répéter la même image.
-MOTIFS = {
-    "rouages": "engrenage", "claude-code-workflows": "noeuds", "appmixer": "curseurs", "onzer": "vinyle",
-    "gosaver": "relief", "lysto": "reprise", "pokerogue-bot": "neurones", "gridrunner": "grille",
-}
-
-# Texte long des vitrines (les projets montrés avec un GIF).
-VITRINES = {
-    "rouages": "Clockwork tower defense in 3D, built in five days by a team of AI agents: Claude Code as project "
-               "lead, Codex writing code from one-page briefs, Gemini on art direction and 3D.",
-    "onzer": "100 % local, offline music player with an on-device recommendation engine that learns from your "
-             "listening. No account, no cloud.",
-    "gosaver": "A storage atlas for macOS: your disk drawn as a relief map you can explore, clean up and migrate, "
-               "region by region.",
-    "gridrunner": "Hacker-terminal web game: a virtual file system, a command parser with tab completion and a "
-                  "five-mission campaign. Zero dependencies, playable in the browser.",
-}
 
 
-def motif(c: dict, nom: str) -> str:
-    """Le dessin central d'un carreau de 64×64, au trait, avec une touche d'accent."""
-    e, a, p = c["encre"], c["accent"], c["papier_carreau"]
-    t = f'fill="none" stroke="{e}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"'
-    if nom == "engrenage":
-        dents = "".join(f'<rect x="29.5" y="12" width="5" height="7" rx="1" fill="{e}" transform="rotate({k * 45} 32 32)"/>'
-                        for k in range(8))
-        return dents + f'<circle cx="32" cy="32" r="12" {t}/><circle cx="32" cy="32" r="4.5" fill="{a}"/>'
-    if nom == "curseurs":
-        s = "".join(f'<line x1="{x}" y1="14" x2="{x}" y2="50" {t}/>' for x in (21, 32, 43))
-        return s + "".join(f'<rect x="{x - 5.5}" y="{y - 3.5}" width="11" height="7" rx="3" fill="{a if k == 1 else e}"/>'
-                           for k, (x, y) in enumerate([(21, 38), (32, 22), (43, 31)]))
-    if nom == "vinyle":
-        return (f'<circle cx="32" cy="32" r="17" {t}/><circle cx="32" cy="32" r="12" {t} stroke-opacity=".55"/>'
-                f'<circle cx="32" cy="32" r="7" {t} stroke-opacity=".55"/><circle cx="32" cy="32" r="3" fill="{a}"/>'
-                f'<path d="M45 14 L50 19" {t}/>')
-    if nom == "relief":
-        return (f'<path d="M14 36 C16 22 30 14 42 18 C52 22 52 38 44 46 C34 54 16 50 14 36 Z" {t}/>'
-                f'<path d="M21 35 C22 26 31 21 39 24 C45 27 45 37 40 41 C33 46 22 43 21 35 Z" {t} stroke-opacity=".7"/>'
-                f'<path d="M28 34 C28 30 32 28 35 29 C38 31 37 35 35 37 C32 39 28 37 28 34 Z" {t} stroke-opacity=".5"/>'
-                f'<circle cx="33" cy="33" r="2.2" fill="{a}"/>')
-    if nom == "reprise":
-        return (f'<path d="M45 24 A15 15 0 1 0 47 34" {t}/><path d="M46 16 L46 25 L37 25" {t}/>'
-                f'<path d="M28 25 L39 32 L28 39 Z" fill="{a}"/>')
-    if nom == "neurones":
-        couches = [[(16, 24), (16, 40)], [(32, 16), (32, 32), (32, 48)], [(48, 26), (48, 38)]]
-        liens = "".join(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{e}" stroke-opacity=".45" stroke-width="1.3"/>'
-                        for g, d in zip(couches, couches[1:]) for x1, y1 in g for x2, y2 in d)
-        noeuds = "".join(f'<circle cx="{x}" cy="{y}" r="4" fill="{a if (x, y) == (48, 26) else p}" stroke="{e}" stroke-width="2"/>'
-                         for couche in couches for x, y in couche)
-        return liens + noeuds
-    if nom == "grille":
-        g = "".join(f'<rect x="{15 + i * 9}" y="{15 + j * 9}" width="7" height="7" rx="1" fill="none" stroke="{e}" '
-                    f'stroke-opacity=".5" stroke-width="1.3"/>' for i in range(4) for j in range(4))
-        return g + f'<rect x="33" y="33" width="7" height="7" rx="1" fill="{a}"/><path d="M17 51 l4 -3 l-4 -3" {t}/>'
-    # « noeuds » : un pôle relié à trois agents
-    return (f'<line x1="32" y1="32" x2="17" y2="19" {t}/><line x1="32" y1="32" x2="47" y2="19" {t}/>'
-            f'<line x1="32" y1="32" x2="32" y2="50" {t}/><circle cx="17" cy="19" r="4.5" fill="{p}" stroke="{e}" stroke-width="2"/>'
-            f'<circle cx="47" cy="19" r="4.5" fill="{p}" stroke="{e}" stroke-width="2"/>'
-            f'<circle cx="32" cy="50" r="4.5" fill="{p}" stroke="{e}" stroke-width="2"/><circle cx="32" cy="32" r="6" fill="{a}"/>')
+# ---------- Méthode de travail, version téléphone ----------
+# (numéro, étiquette, titre, lignes de détail) : les mêmes six étapes que le grand schéma.
+ETAPES = [
+    ("01", "SPEC", "Me", ["goal, scope, constraints", "roadmap.md · playtests · sign-off"]),
+    ("02", "LEAD", "Claude Code", ["architecture and contracts", "CLAUDE.md · skills · hooks · subagents"]),
+    ("03", "BRIEF", "One-page task brief", ["allowed files · contract · done when"]),
+    ("04", "BUILD", "Codex + Gemini, in parallel", ["Codex: sandbox, no network, scope check", "Gemini: MCP bridge, assets/ only"]),
+    ("05", "VERIFY", "Four gates", ["git diff · tests stay green", "cross-review · secret-guard hook"]),
+    ("06", "SHIP", "Commit, only with my OK", ["then I playtest and pick the next step"]),
+]
 
 
-def carreau_signature(c: dict, nom_motif: str, x: float, y: float, taille: float) -> str:
-    """Le cadre d'azulejo (sans la fleur) avec le motif du projet au centre."""
-    e = c["encre"]
-    cadre = (f'<rect width="64" height="64" fill="{c["papier_carreau"]}"/>'
-             f'<g fill="none" stroke="{e}" stroke-width="1.6" stroke-opacity=".8">'
-             f'<path d="M0 12 A12 12 0 0 0 12 0"/><path d="M52 0 A12 12 0 0 0 64 12"/>'
-             f'<path d="M64 52 A12 12 0 0 0 52 64"/><path d="M12 64 A12 12 0 0 0 0 52"/>'
-             f'<path d="M32 4 L60 32 L32 60 L4 32 Z" stroke-opacity=".22"/></g>'
-             f'<g fill="{e}"><circle cx="0" cy="0" r="4"/><circle cx="64" cy="0" r="4"/>'
-             f'<circle cx="64" cy="64" r="4"/><circle cx="0" cy="64" r="4"/></g>'
-             f'<rect width="64" height="64" fill="none" stroke="{e}" stroke-opacity=".35"/>')
-    return (f'<g class="t" style="animation-delay:.15s"><g transform="translate({x} {y}) scale({taille / 64:.4f})">'
-            f'{cadre}{motif(c, nom_motif)}</g></g>')
-
-
-def _txt(x, y, s, taille, couleur, police=SANS, gras=False):
-    s = s.replace("&", "&amp;")
-    return (f'<text x="{x}" y="{y}" font-family="{police}" font-size="{taille}" fill="{couleur}"'
-            f'{" font-weight=" + chr(34) + "800" + chr(34) if gras else ""}>{s}</text>')
-
-
-def carte_signature(c: dict, fichier: str, nom: str, resume: str, stack: str) -> str:
-    """Petite carte : un grand carreau signature à gauche, le texte à droite."""
-    L, H = 480, 150
-    lignes = wrap(resume, 43)
-    assert len(lignes) <= 3, f"résumé trop long : {nom}"
-    texte = "".join(_txt(148, 72 + k * 20, l, 14.5, c["doux"]) for k, l in enumerate(lignes))
+def methode_mobile(c: dict) -> str:
+    """Six étapes empilées, dessinées sur 480 px de large : affiché à 300 px environ sur un
+    téléphone, le plus petit texte reste à 10-11 px (le grand schéma tomberait à 3,6 px)."""
+    L, pas, haut = 480, 122, 20
+    H = haut + pas * len(ETAPES) + 6
+    e, d, tx, a, p = c["encre"], c["doux"], c["texte"], c["accent"], c["papier_carreau"]
+    # Le fil qui relie les étapes : des tirets qui descendent.
+    m = [f'<path class="flux" d="M40 {haut + 30} V{H - 70}" fill="none" stroke="{e}" stroke-width="2.2" '
+         f'stroke-dasharray="5 7" stroke-linecap="round"/>']
+    for k, (numero, etiquette, titre, lignes) in enumerate(ETAPES):
+        y = haut + k * pas
+        derniere = k == len(ETAPES) - 1          # le commit, seule étape en couleur d'accent
+        couleur = a if derniere else e
+        m.append(f'<rect x="76" y="{y}" width="{L - 88}" height="{pas - 16}" rx="12" fill="{p}" stroke="{couleur}" '
+                 f'stroke-opacity="{.7 if derniere else .32}" stroke-width="1.5"/>')
+        m.append(f'<circle class="verif" style="animation-delay:{k * .7:.1f}s" cx="40" cy="{y + 30}" r="25" fill="{a}" fill-opacity=".18"/>')
+        m.append(f'<circle cx="40" cy="{y + 30}" r="19" fill="{p}" stroke="{couleur}" stroke-width="2"/>')
+        m.append(_t(40, y + 36, numero, 16, couleur, MONO, gras=True, ancre="middle"))
+        m.append(_t(94, y + 26, etiquette, 14.5, a, MONO, extra=' letter-spacing="1.6"'))
+        m.append(_t(94, y + 53, titre, 21, tx, gras=True))
+        m += [_t(94, y + 76 + j * 21, ligne, 16.5, d) for j, ligne in enumerate(lignes)]
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {L} {H}" width="{L}" height="{H}" role="img"
-     aria-label="{nom}: {resume.replace('"', "'")} — {stack}">
-  <style>{STYLE_COMMUN}</style>
-  <rect x="1" y="1" width="{L - 2}" height="{H - 2}" rx="14" fill="{c['papier_carreau']}" stroke="{c['encre']}" stroke-opacity=".28"/>
-  {carreau_signature(c, MOTIFS[fichier], 20, 20, 110)}
-  {_txt(148, 46, nom, 22, c['texte'], gras=True)}
-  <text x="{L - 20}" y="44" text-anchor="end" font-family="{MONO}" font-size="17" fill="{c['accent']}">↗</text>
-  {texte}
-  {_txt(148, H - 18, stack, 12, c['encre'], MONO)}
+     aria-label="How I work, in six steps: I write the spec; Claude Code leads; it writes one-page briefs; Codex and Gemini build in parallel; every change passes git diff, tests, cross-review and a secret-guard hook; nothing is committed without my OK.">
+  <style>
+    .flux {{ animation: couler 1.2s linear infinite; }}
+    @keyframes couler {{ to {{ stroke-dashoffset: -24; }} }}
+    .verif {{ opacity: 0; animation: verifier 4.2s ease-in-out infinite; }}
+    @keyframes verifier {{ 0% {{ opacity: 0; }} 8% {{ opacity: 1; }} 24% {{ opacity: 0; }} 100% {{ opacity: 0; }} }}
+    @media (prefers-reduced-motion: reduce) {{ .flux, .verif {{ animation: none; }} }}
+  </style>
+  {''.join(m)}
 </svg>
 '''
 
 
-# Format (largeur / hauteur) de chaque GIF : la carte voisine prend la même hauteur à l'affichage
-# (GIF à 58 % de large, carte à 40 %), d'où une hauteur de carte calculée par projet.
-FORMATS_GIF = {"rouages": 960 / 540, "onzer": 1194 / 764, "gosaver": 972 / 692, "gridrunner": 1280 / 800}
+# ---------- Puces de la liste de projets ----------
+# Les projets cités en une ligne dans le README : leur carreau signature sert de puce.
+PUCES = ["claude-code-workflows", "appmixer", "lysto", "pokerogue-bot"]
 
 
-def carte_vitrine(c: dict, fichier: str, nom: str, stack: str) -> str:
-    """Grande carte qui accompagne un GIF : carreau signature, titre, texte long, lien."""
-    L = 400
-    H = round(L * 0.58 / (0.40 * FORMATS_GIF[fichier]))
-    lignes = wrap(VITRINES[fichier], 40)
-    assert len(lignes) <= 6, f"texte de vitrine trop long : {nom}"
-    texte = "".join(_txt(26, 146 + k * 23, l, 15.5, c["doux"]) for k, l in enumerate(lignes))
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {L} {H}" width="{L}" height="{H}" role="img"
-     aria-label="{nom}: {VITRINES[fichier].replace('"', "'")} — {stack}">
-  <style>{STYLE_COMMUN}</style>
-  <rect x="1" y="1" width="{L - 2}" height="{H - 2}" rx="14" fill="{c['papier_carreau']}" stroke="{c['encre']}" stroke-opacity=".28"/>
-  {carreau_signature(c, MOTIFS[fichier], 24, 24, 84)}
-  {_txt(126, 62, nom, 27, c['texte'], gras=True)}
-  {_txt(127, 88, stack, 12.5, c['encre'], MONO)}
-  <line x1="26" y1="124" x2="{L - 26}" y2="124" stroke="{c['encre']}" stroke-opacity=".18"/>
-  {texte}
-  {_txt(26, H - 24, "view the repository ↗", 13, c['accent'], MONO)}
-</svg>
-'''
+def puce(c: dict, projet: str) -> str:
+    """Le carreau signature seul, sans animation. La marge de 5 laisse la place aux pastilles des coins."""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 74 74" width="74" height="74" role="img" aria-label="">'
+            f'{carreau_signature(c, projet, 0, 0, 64)}</svg>\n')
 
 
 if __name__ == "__main__":
-    (ICI / "cards").mkdir(exist_ok=True)
+    (ICI / "tuiles").mkdir(exist_ok=True)
     for theme, c in THEMES.items():
-        (ICI / f"frise-{theme}.svg").write_text(frise(c), encoding="utf-8")
         (ICI / f"methode-{theme}.svg").write_text(methode(c, theme), encoding="utf-8")
-        for fichier, nom, _lien, resume, stack, _accent in PROJETS:
-            (ICI / "cards" / f"{fichier}-{theme}.svg").write_text(carte_signature(c, fichier, nom, resume, stack), encoding="utf-8")
-            if fichier in VITRINES:
-                (ICI / "cards" / f"{fichier}-vitrine-{theme}.svg").write_text(carte_vitrine(c, fichier, nom, stack), encoding="utf-8")
+        (ICI / f"methode-mobile-{theme}.svg").write_text(methode_mobile(c), encoding="utf-8")
+        for projet in PUCES:
+            (ICI / "tuiles" / f"{projet}-{theme}.svg").write_text(puce(c, projet), encoding="utf-8")
     print("visuels écrits")
