@@ -39,10 +39,13 @@ SOUS_TITRE = "Student developer · building with AI agents"
 DEMANDE = "open to a development internship · Portugal · Feb 2027"
 DOMAINES = "apps · browser extensions · games · Claude Code workflows"
 
-# Largeur d'un caractère de la ligne tapée (Menlo, 18 px). Chaque système a sa police à
-# chasse fixe (Consolas sous Windows est plus étroite) : l'attribut textLength impose
-# cette largeur partout, sinon le curseur ne tomberait pas au bout du texte.
+# Largeur d'un caractère de la ligne tapée en Menlo 18 px. Elle ne sert qu'à rythmer la frappe :
+# chaque navigateur choisit sa propre police à chasse fixe (Safari prend SF Mono, plus large ;
+# Windows prend Consolas, plus étroite), donc on ne peut pas s'y fier pour placer quoi que ce soit.
+# C'est pour ça que le curseur est un caractère du texte (il suit la fin de la ligne, quelle que
+# soit la police) et que la fenêtre qui dévoile le texte s'ouvre en entier une fois la frappe finie.
 CHASSE = 10.85
+LARGEUR_LIGNE = X0 - 10 - 98   # du début de la ligne tapée jusqu'au mur d'azulejos
 
 # Chaque projet a son carreau signature : même cadre d'azulejo, motif central propre.
 MOTIFS = {
@@ -151,15 +154,16 @@ def style(largeur_frappe: float = 0, nb_caracteres: int = 1) -> str:
     @keyframes construire {{ from {{ opacity: 0; scale: .6; }} to {{ opacity: 1; scale: 1; }} }}
     @keyframes respirer {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: .55; }} }}
     @keyframes clignoter {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: .35; }} }}
-    .frappe {{ animation: taper 2.4s steps({nb_caracteres}) 1.2s both; }}
+    .frappe {{ animation: taper 2.4s steps({nb_caracteres}) 1.2s both, ouvrir .01s linear 3.6s forwards; }}
     @keyframes taper {{ from {{ width: 0; }} to {{ width: {largeur_frappe:.0f}px; }} }}
+    @keyframes ouvrir {{ to {{ width: {LARGEUR_LIGNE}px; }} }}
     .curseur {{ animation: curseur 1s steps(1) infinite; }}
-    @keyframes curseur {{ 50% {{ opacity: 0; }} }}
+    @keyframes curseur {{ 50% {{ fill-opacity: 0; }} }}
     .apparaitre {{ animation: apparaitre .9s ease-out both; }}
     @keyframes apparaitre {{ from {{ opacity: 0; transform: translateY(8px); }} to {{ opacity: 1; transform: none; }} }}
     @media (prefers-reduced-motion: reduce) {{
       .t, .t.accent, .t.projet, .frappe, .curseur, .apparaitre {{ animation: none; opacity: 1; }}
-      .frappe {{ width: {largeur_frappe:.0f}px; }}
+      .frappe {{ width: {LARGEUR_LIGNE}px; }}
     }}"""
 
 
@@ -215,25 +219,39 @@ def banniere(c: dict) -> str:
 
   <text x="72" y="217" font-family="{MONO}" font-size="18" fill="{c['accent']}">&gt;</text>
   <g clip-path="url(#clip-frappe)">
-    <text x="98" y="217" font-family="{MONO}" font-size="18" fill="{c['texte']}" textLength="{largeur:.0f}" lengthAdjust="spacing">{echapper(DEMANDE)}</text>
+    <text x="98" y="217" font-family="{MONO}" font-size="18" fill="{c['texte']}">{echapper(DEMANDE)}<tspan class="curseur" dx="3" fill="{c['accent']}">█</tspan></text>
   </g>
-  <rect class="curseur" x="{98 + largeur + 4:.0f}" y="202" width="9" height="19" fill="{c['accent']}"/>
   <text x="72" y="252" font-family="{MONO}" font-size="15" fill="{c['doux']}" class="apparaitre" style="animation-delay:3.6s">{echapper(DOMAINES)}</text>
 </svg>
 '''
 
 
-def banniere_mobile(c: dict) -> str:
-    """Bannière téléphone, dessinée sur 480 px de large : affichée à 300 px environ, son plus
-    petit texte reste à 11 px. Les huit carreaux des projets forment une frise en bas."""
-    l, h, t = 480, 286, 60
+# Un SVG qui porte ses deux thèmes : on dessine la version claire et la version sombre dans le
+# même fichier, et une règle CSS n'en affiche qu'une, selon le réglage clair/sombre de l'appareil.
+#
+# Pourquoi ne pas faire deux fichiers comme pour l'ordinateur : quand un visiteur connecté a forcé
+# un thème dans ses réglages GitHub, GitHub réécrit les conditions des balises <source> qui
+# parlent de thème, et il en efface la condition de largeur. Une condition « mobile ET sombre »
+# devenait « toujours vrai » : ces visiteurs voyaient l'image mobile sur ordinateur. La condition
+# du README pour le mobile ne parle donc plus que de largeur, et c'est l'image qui choisit son thème.
+STYLE_DEUX_THEMES = """
+    .sombre { display: none; }
+    @media (prefers-color-scheme: dark) { .clair { display: none; } .sombre { display: inline; } }"""
+
+
+def deux_themes(dessin) -> str:
+    """Appelle `dessin(couleurs)` pour chaque thème et range chaque résultat dans son groupe."""
+    return "".join(f'<g class="{classe}">{dessin(THEMES[theme])}</g>'
+                   for classe, theme in (("clair", "light"), ("sombre", "dark")))
+
+
+def _banniere_mobile(c: dict, l: int, h: int) -> str:
+    """Le dessin de la bannière téléphone pour un thème."""
+    t = l // len(MOTIFS)
     frise = "".join(carreau_signature(c, projet, i * t, h - t, t, f'class="t projet" style="animation-delay:{.3 + i * .09:.2f}s"')
                     for i, projet in enumerate(MOTIFS))
     debut, fin = "open to a development internship", "Portugal · from February 2027"
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {l} {h}" width="{l}" height="{h}" role="img"
-     aria-label="{description()}">
-  <style>{style()}</style>
-  <defs><clipPath id="arrondi"><rect width="{l}" height="{h}" rx="18"/></clipPath></defs>
+    return f'''
   <g clip-path="url(#arrondi)">
     <rect width="{l}" height="{h}" fill="{c['fond']}"/>
     {frise}
@@ -244,7 +262,18 @@ def banniere_mobile(c: dict) -> str:
     <text x="28" y="134" font-family="{SANS}" font-size="20.5" font-weight="600" fill="{c['encre']}">{echapper(SOUS_TITRE)}</text>
     <text x="28" y="172" font-family="{MONO}" font-size="17" fill="{c['texte']}"><tspan fill="{c['accent']}">&gt;</tspan> {echapper(debut)}</text>
     <text x="28" y="197" font-family="{MONO}" font-size="17" fill="{c['texte']}" xml:space="preserve">  {echapper(fin)}</text>
-  </g>
+  </g>'''
+
+
+def banniere_mobile() -> str:
+    """Bannière téléphone, dessinée sur 480 px de large : affichée à 300 px environ, son plus
+    petit texte reste à 11 px. Les huit carreaux des projets forment une frise en bas."""
+    l, h = 480, 286
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {l} {h}" width="{l}" height="{h}" role="img"
+     aria-label="{description()}">
+  <style>{style()}{STYLE_DEUX_THEMES}</style>
+  <defs><clipPath id="arrondi"><rect width="{l}" height="{h}" rx="18"/></clipPath></defs>
+  {deux_themes(lambda c: _banniere_mobile(c, l, h))}
 </svg>
 '''
 
@@ -253,5 +282,6 @@ if __name__ == "__main__":
     ici = Path(__file__).parent
     for nom, couleurs in THEMES.items():
         (ici / f"banner-{nom}.svg").write_text(banniere(couleurs), encoding="utf-8")
-        (ici / f"banner-mobile-{nom}.svg").write_text(banniere_mobile(couleurs), encoding="utf-8")
-        print(f"banner-{nom}.svg et banner-mobile-{nom}.svg écrits")
+        print(f"banner-{nom}.svg écrit")
+    (ici / "banner-mobile.svg").write_text(banniere_mobile(), encoding="utf-8")
+    print("banner-mobile.svg écrit")
