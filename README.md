@@ -15,8 +15,8 @@ Most repositories keep their prompt log (`historique_prompts.md`), so you can re
 ### Featured projects
 
 <p>
-<a href="https://github.com/Loogatoxx/Rouages"><img alt="Rouages demo" src="assets/gifs/rouages.gif" width="58%"></a>
-<a href="https://github.com/Loogatoxx/Rouages"><picture><source media="(max-width: 767px)" srcset="assets/cards/rouages-mobile.svg" width="480"><source media="(prefers-color-scheme: dark)" srcset="assets/cards/rouages-vitrine-dark.svg"><img alt="Rouages — Clockwork 3D tower defense built in five days by a team of AI agents: Claude leads, Codex codes, Gemini designs." src="assets/cards/rouages-vitrine-light.svg" width="40%"></picture></a>
+<a href="https://github.com/Loogatoxx/Rouages-game"><img alt="Rouages demo" src="assets/gifs/rouages.gif" width="58%"></a>
+<a href="https://github.com/Loogatoxx/Rouages-game"><picture><source media="(max-width: 767px)" srcset="assets/cards/rouages-mobile.svg" width="480"><source media="(prefers-color-scheme: dark)" srcset="assets/cards/rouages-vitrine-dark.svg"><img alt="Rouages — Clockwork 3D tower defense built in five days by a team of AI agents: Claude leads, Codex codes, Gemini designs." src="assets/cards/rouages-vitrine-light.svg" width="40%"></picture></a>
 </p>
 <p>
 <a href="https://github.com/Loogatoxx/Onzer"><picture><source media="(max-width: 767px)" srcset="assets/cards/onzer-mobile.svg" width="480"><source media="(prefers-color-scheme: dark)" srcset="assets/cards/onzer-vitrine-dark.svg"><img alt="Onzer — 100 % local, offline music player with an on-device recommendation engine that learns your taste." src="assets/cards/onzer-vitrine-light.svg" width="40%"></picture></a>
@@ -60,9 +60,9 @@ Most repositories keep their prompt log (`historique_prompts.md`), so you can re
 
 ### How I work
 
-<a href="https://github.com/Loogatoxx/Rouages#how-its-built-one-project-lead-several-ai-agents"><picture><source media="(max-width: 767px)" srcset="assets/methode-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/methode-dark.svg"><img alt="How I work: I write the spec, Claude Code leads, Codex and Gemini build from briefs in parallel, everything is cross-reviewed and tested, and I approve every commit." src="assets/methode-light.svg" width="100%"></picture></a>
+<a href="https://github.com/Loogatoxx/Rouages-game#how-its-built-one-project-lead-several-ai-agents"><picture><source media="(max-width: 767px)" srcset="assets/methode-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/methode-dark.svg"><img alt="How I work: I write the spec, Claude Code leads, Codex and Gemini build from briefs in parallel, everything is cross-reviewed and tested, and I approve every commit." src="assets/methode-light.svg" width="100%"></picture></a>
 
-**See it for real in Rouages:** 40 one-page briefs, 72 commits and 146 tests in five days. Read [a brief](https://github.com/Loogatoxx/Rouages/blob/main/taches/T05b_extensions.md), the [bridge script](https://github.com/Loogatoxx/Rouages/blob/main/scripts/codex_bridge.sh) that keeps Codex inside its allowed files, and the [prompt log](https://github.com/Loogatoxx/Rouages/blob/main/historique_prompts.md).
+**See it for real in Rouages:** 40 one-page briefs, 72 commits and 146 tests in five days. The game is [free to download and play](https://github.com/Loogatoxx/Rouages-game/releases/latest). Its source code is private because it's headed for a commercial release, but the [bridge scripts](https://github.com/Loogatoxx/claude-code-workflows/tree/main/plugins/multi-ai-bridge) that keep Codex inside its allowed files are public, and I'm happy to give a guided tour of the code.
 
 - **Spec first.** I write down the goal, scope and constraints before any code. AI agents get a brief, not a vague wish.
 - **Several agents, one owner.** Claude Code leads; Codex and Gemini work from one-page briefs through MCP and [bridge scripts](https://github.com/Loogatoxx/claude-code-workflows/tree/main/plugins/multi-ai-bridge). The reviewer is never the producer.

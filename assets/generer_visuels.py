@@ -28,7 +28,7 @@ T = 64  # côté du carreau d'origine ; on le met à l'échelle avec transform="
 
 # Les projets vedettes : (fichier, nom, lien, résumé, stack, carreau accent ?)
 PROJETS = [
-    ("rouages", "Rouages", "https://github.com/Loogatoxx/Rouages",
+    ("rouages", "Rouages", "https://github.com/Loogatoxx/Rouages-game",
      "Clockwork 3D tower defense built in five days by a team of AI agents: Claude leads, Codex codes, Gemini designs.",
      "Godot 4.7 · GDScript · 146 tests", True),
     ("claude-code-workflows", "claude-code-workflows", "https://github.com/Loogatoxx/claude-code-workflows",
