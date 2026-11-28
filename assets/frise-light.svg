@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 30" width="1280" height="30" role="img" aria-label="">
+  <style>
+    .t { opacity: 0; transform-box: fill-box; transform-origin: center;
+         animation: construire .7s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes construire { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+    @media (prefers-reduced-motion: reduce) { .t { animation: none; opacity: 1; } }</style>
+  <defs><g id="carreau">
+    <rect width="64" height="64" fill="#fbf9f3"/>
+    <g fill="none" stroke="#1d4f91" stroke-width="2">
+      <path d="M0 18 A18 18 0 0 0 18 0"/><path d="M46 0 A18 18 0 0 0 64 18"/>
+      <path d="M64 46 A18 18 0 0 0 46 64"/><path d="M18 64 A18 18 0 0 0 0 46"/>
+      <path d="M32.0 6 L58 32.0 L32.0 58 L6 32.0 Z" stroke-width="1.4" opacity="0.8"/>
+    </g>
+    <g fill="#1d4f91">
+      <ellipse cx="32.0" cy="23.0" rx="4.5" ry="8"/><ellipse cx="32.0" cy="41.0" rx="4.5" ry="8"/>
+      <ellipse cx="23.0" cy="32.0" rx="8" ry="4.5"/><ellipse cx="41.0" cy="32.0" rx="8" ry="4.5"/>
+      <circle cx="0" cy="0" r="5"/><circle cx="64" cy="0" r="5"/>
+      <circle cx="64" cy="64" r="5"/><circle cx="0" cy="64" r="5"/>
+    </g>
+    <circle cx="32.0" cy="32.0" r="3.2" fill="#fbf9f3"/>
+    <rect width="64" height="64" fill="none" stroke="#1d4f91" stroke-opacity="0.18"/></g><g id="carreau-accent">
+    <rect width="64" height="64" fill="#fbf9f3"/>
+    <g fill="none" stroke="#e8674a" stroke-width="2">
+      <path d="M0 18 A18 18 0 0 0 18 0"/><path d="M46 0 A18 18 0 0 0 64 18"/>
+      <path d="M64 46 A18 18 0 0 0 46 64"/><path d="M18 64 A18 18 0 0 0 0 46"/>
+      <path d="M32.0 6 L58 32.0 L32.0 58 L6 32.0 Z" stroke-width="1.4" opacity="0.8"/>
+    </g>
+    <g fill="#e8674a">
+      <ellipse cx="32.0" cy="23.0" rx="4.5" ry="8"/><ellipse cx="32.0" cy="41.0" rx="4.5" ry="8"/>
+      <ellipse cx="23.0" cy="32.0" rx="8" ry="4.5"/><ellipse cx="41.0" cy="32.0" rx="8" ry="4.5"/>
+      <circle cx="0" cy="0" r="5"/><circle cx="64" cy="0" r="5"/>
+      <circle cx="64" cy="64" r="5"/><circle cx="0" cy="64" r="5"/>
+    </g>
+    <circle cx="32.0" cy="32.0" r="3.2" fill="#fbf9f3"/>
+    <rect width="64" height="64" fill="none" stroke="#e8674a" stroke-opacity="0.18"/></g>
+    <linearGradient id="bords" x1="0" x2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity="1"/>
+      <stop offset=".75" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="fondu"><rect width="1280" height="30" fill="url(#bords)"/></mask>
+  </defs>
+  <g mask="url(#fondu)" opacity=".75"><g class="t" style="animation-delay:0.73s"><g transform="translate(0.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.70s"><g transform="translate(30.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.67s"><g transform="translate(60.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.64s"><g transform="translate(90.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.61s"><g transform="translate(120.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.58s"><g transform="translate(150.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.55s"><g transform="translate(180.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.52s"><g transform="translate(210.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.49s"><g transform="translate(240.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.46s"><g transform="translate(270.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.43s"><g transform="translate(300.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.40s"><g transform="translate(330.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.37s"><g transform="translate(360.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.34s"><g transform="translate(390.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.31s"><g transform="translate(420.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.28s"><g transform="translate(450.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.25s"><g transform="translate(480.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.22s"><g transform="translate(510.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.19s"><g transform="translate(540.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.16s"><g transform="translate(570.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.13s"><g transform="translate(600.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.10s"><g transform="translate(630.0 0.0) scale(0.4688)"><use href="#carreau-accent"/></g></g><g class="t" style="animation-delay:0.13s"><g transform="translate(660.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.16s"><g transform="translate(690.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.19s"><g transform="translate(720.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.22s"><g transform="translate(750.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.25s"><g transform="translate(780.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.28s"><g transform="translate(810.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.31s"><g transform="translate(840.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.34s"><g transform="translate(870.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.37s"><g transform="translate(900.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.40s"><g transform="translate(930.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.43s"><g transform="translate(960.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.46s"><g transform="translate(990.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.49s"><g transform="translate(1020.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.52s"><g transform="translate(1050.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.55s"><g transform="translate(1080.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.58s"><g transform="translate(1110.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.61s"><g transform="translate(1140.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.64s"><g transform="translate(1170.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.67s"><g transform="translate(1200.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.70s"><g transform="translate(1230.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g><g class="t" style="animation-delay:0.73s"><g transform="translate(1260.0 0.0) scale(0.4688)"><use href="#carreau"/></g></g></g>
+</svg>
