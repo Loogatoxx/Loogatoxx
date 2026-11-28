@@ -11,7 +11,7 @@ I build with AI. I've been using **Claude Code** daily since May 2026. I write t
 
 I'm also open about the method. Every project keeps a `historique_prompts.md` file, a log of what I asked the AI and why. You can read exactly how each project was built.
 
-> **Now:** making my workflow reusable as Claude Code skills, hooks and plugins → `claude-code-workflows` (coming soon)<br>
+> **Now:** making my workflow reusable as Claude Code skills, hooks and plugins → [`claude-code-workflows`](https://github.com/Loogatoxx/claude-code-workflows)<br>
 > **Learning:** reading my own codebases line by line, focusing on Kotlin and Swift<br>
 > **Next:** a development internship in Portugal, from February 2027
 
@@ -22,6 +22,7 @@ I'm also open about the method. Every project keeps a `historique_prompts.md` fi
 | | Project | What it does | Stack |
 |---|---|---|---|
 | ⚙️ | **[Rouages](https://github.com/Loogatoxx/Rouages)** | Clockwork tower defense in 3D, built in five days by a team of AI agents: Claude Code as project lead, Codex writing code from briefs, Gemini on art direction. 146 tests. | Godot 4.7 · GDScript |
+| 🧩 | **[claude-code-workflows](https://github.com/Loogatoxx/claude-code-workflows)** | My Claude Code setup as an installable plugin marketplace: a Claude → Codex / Gemini bridge, token-economy rules, a hook that blocks commits containing secrets, a daily coding coach. | Claude Code · Shell · Python |
 | 🎚️ | **[AppMixer](https://github.com/Loogatoxx/AppMixer)** | Per-app volume mixer for macOS, from 0 to 200 %, no kernel driver. Built on Core Audio process taps. I use it every day. | Swift · SwiftUI · Core Audio |
 | 🎧 | **[Onzer](https://github.com/Loogatoxx/Onzer)** | 100 % local, offline music player with an on-device recommendation engine that learns from your listening. | Rust · Tauri 2 · React |
 | 🗺️ | **[GoSaver](https://github.com/Loogatoxx/GoSaver)** | A storage atlas for macOS: your disk drawn as a map you can explore, clean up and migrate. | Swift · SwiftUI |
