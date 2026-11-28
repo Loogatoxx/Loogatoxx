@@ -19,24 +19,30 @@ I'm also open about the method. Every project keeps a `historique_prompts.md` fi
 
 ### Featured projects
 
-<a href="https://github.com/Loogatoxx/Rouages"><img alt="Rouages gameplay: clockwork toys defend the central clock against a swarm of beetles on a wooden model board" src="assets/rouages-demo.gif" width="100%"></a>
-<sub><b>Rouages</b>, a few seconds of a real game, played by the game's own auto-player and recorded by Godot.</sub>
+<p>
+<a href="https://github.com/Loogatoxx/Rouages"><img alt="Rouages demo" src="assets/gifs/rouages.gif" width="58%"></a>
+<a href="https://github.com/Loogatoxx/Rouages"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/rouages-vitrine-dark.svg"><img alt="Rouages — Clockwork 3D tower defense built in five days by a team of AI agents: Claude leads, Codex codes, Gemini designs." src="assets/cards/rouages-vitrine-light.svg" width="40%"></picture></a>
+</p>
+<p>
+<a href="https://github.com/Loogatoxx/Onzer"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/onzer-vitrine-dark.svg"><img alt="Onzer — 100 % local, offline music player with an on-device recommendation engine that learns your taste." src="assets/cards/onzer-vitrine-light.svg" width="40%"></picture></a>
+<a href="https://github.com/Loogatoxx/Onzer"><img alt="Onzer demo" src="assets/gifs/onzer.gif" width="58%"></a>
+</p>
+<p>
+<a href="https://github.com/Loogatoxx/GoSaver"><img alt="GoSaver demo" src="assets/gifs/gosaver.gif" width="58%"></a>
+<a href="https://github.com/Loogatoxx/GoSaver"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/gosaver-vitrine-dark.svg"><img alt="GoSaver — A storage atlas for macOS: your disk drawn as a map you can explore, clean up and migrate." src="assets/cards/gosaver-vitrine-light.svg" width="40%"></picture></a>
+</p>
+<p>
+<a href="https://github.com/Loogatoxx/gridrunner"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/gridrunner-vitrine-dark.svg"><img alt="GRIDRUNNER — Hacker-terminal web game: a virtual file system, a command parser and a five-mission campaign." src="assets/cards/gridrunner-vitrine-light.svg" width="40%"></picture></a>
+<a href="https://github.com/Loogatoxx/gridrunner"><img alt="GRIDRUNNER demo" src="assets/gifs/gridrunner.gif" width="58%"></a>
+</p>
 
 <p>
-<a href="https://github.com/Loogatoxx/Rouages"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/rouages-dark.svg"><img alt="Rouages — Clockwork 3D tower defense built in five days by a team of AI agents: Claude leads, Codex codes, Gemini designs. (Godot 4.7 · GDScript · 146 tests)" src="assets/cards/rouages-light.svg" width="49%"></picture></a>
-<a href="https://github.com/Loogatoxx/claude-code-workflows"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/claude-code-workflows-dark.svg"><img alt="claude-code-workflows — My Claude Code setup as a plugin marketplace: multi-AI bridge, token economy, a hook that blocks leaked secrets. (Claude Code · Shell · Python)" src="assets/cards/claude-code-workflows-light.svg" width="49%"></picture></a>
+<a href="https://github.com/Loogatoxx/claude-code-workflows"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/claude-code-workflows-dark.svg"><img alt="claude-code-workflows — My Claude Code setup as a plugin marketplace: multi-AI bridge, token economy, a hook that blocks leaked secrets." src="assets/cards/claude-code-workflows-light.svg" width="49%"></picture></a>
+<a href="https://github.com/Loogatoxx/AppMixer"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/appmixer-dark.svg"><img alt="AppMixer — Per-app volume mixer for macOS, from 0 to 200 %, with no kernel driver. I use it every day." src="assets/cards/appmixer-light.svg" width="49%"></picture></a>
 </p>
 <p>
-<a href="https://github.com/Loogatoxx/AppMixer"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/appmixer-dark.svg"><img alt="AppMixer — Per-app volume mixer for macOS, from 0 to 200 %, with no kernel driver. I use it every day. (Swift · SwiftUI · Core Audio)" src="assets/cards/appmixer-light.svg" width="49%"></picture></a>
-<a href="https://github.com/Loogatoxx/Onzer"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/onzer-dark.svg"><img alt="Onzer — 100 % local, offline music player with an on-device recommendation engine that learns your taste. (Rust · Tauri 2 · React)" src="assets/cards/onzer-light.svg" width="49%"></picture></a>
-</p>
-<p>
-<a href="https://github.com/Loogatoxx/GoSaver"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/gosaver-dark.svg"><img alt="GoSaver — A storage atlas for macOS: your disk drawn as a map you can explore, clean up and migrate. (Swift · SwiftUI · RealityKit)" src="assets/cards/gosaver-light.svg" width="49%"></picture></a>
-<a href="https://github.com/Loogatoxx/Lysto"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/lysto-dark.svg"><img alt="Lysto — Browser extension that spots the show you're watching on any streaming site and resumes it later. (JavaScript · WebExtensions)" src="assets/cards/lysto-light.svg" width="49%"></picture></a>
-</p>
-<p>
-<a href="https://github.com/Loogatoxx/pokerogue-bot"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/pokerogue-bot-dark.svg"><img alt="pokerogue-bot — A reinforcement-learning agent that plays PokeRogue and explains each of its decisions. (Python · PyTorch · TypeScript)" src="assets/cards/pokerogue-bot-light.svg" width="49%"></picture></a>
-<a href="https://github.com/Loogatoxx/gridrunner"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/gridrunner-dark.svg"><img alt="GRIDRUNNER — Hacker-terminal web game: a virtual file system, a command parser and a five-mission campaign. (Vanilla JS · playable online)" src="assets/cards/gridrunner-light.svg" width="49%"></picture></a>
+<a href="https://github.com/Loogatoxx/Lysto"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/lysto-dark.svg"><img alt="Lysto — Browser extension that spots the show you're watching on any streaming site and resumes it later." src="assets/cards/lysto-light.svg" width="49%"></picture></a>
+<a href="https://github.com/Loogatoxx/pokerogue-bot"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/pokerogue-bot-dark.svg"><img alt="pokerogue-bot — A reinforcement-learning agent that plays PokeRogue and explains each of its decisions." src="assets/cards/pokerogue-bot-light.svg" width="49%"></picture></a>
 </p>
 
 <sub>GRIDRUNNER runs in your browser: <a href="https://loogatoxx.github.io/gridrunner/">play it →</a></sub>

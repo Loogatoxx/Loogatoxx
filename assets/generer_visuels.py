@@ -2,7 +2,8 @@
 """Génère les visuels du profil, en thème clair et sombre, dans le style de la bannière :
   - frise.svg     : une frise d'azulejos qui sert de séparateur entre les sections ;
   - methode.svg   : la méthode de travail comme une architecture (fiches, terminal, pont MCP, contrôles) ;
-  - cards/*.svg   : une carte par projet vedette (colonne d'azulejos, titre, résumé, stack).
+  - cards/*.svg   : une carte par projet, chacune avec son carreau signature (motif propre au projet),
+                    et une grande carte « vitrine » pour chaque projet montré en GIF (gifs/*.gif).
 
 Pourquoi des SVG générés : GitHub n'autorise ni CSS ni JavaScript dans un README, mais il
 affiche les images SVG, animations CSS comprises. On réutilise le carreau de la bannière pour
@@ -247,35 +248,131 @@ def methode(c: dict, theme: str = "light") -> str:
 '''
 
 
-# ---------- Cartes de projets ----------
-def carte(c: dict, nom: str, resume: str, stack: str, accent: bool) -> str:
-    L, H, col = 480, 170, 52
-    lignes = wrap(resume, 44)
-    assert len(lignes) <= 3, f"résumé trop long pour la carte {nom} : {lignes}"
-    colonne = "".join(tuile(c, 0, k * col - 9, col, accent=(accent and k == 1), delai=0.1 + k * 0.12)
-                      for k in range(4))
-    texte = "".join(f'<text x="84" y="{82 + k * 21}" font-family="{SANS}" font-size="15" fill="{c["doux"]}">'
-                    f'{l.replace("&", "&amp;")}</text>' for k, l in enumerate(lignes))
+# ---------- Cartes de projets : un carreau signature par projet ----------
+# Chaque projet a son propre carreau : même cadre d'azulejo (quarts de cercle aux coins, losange),
+# mais un motif central qui dit ce que fait le projet. On garde la DA sans répéter la même image.
+MOTIFS = {
+    "rouages": "engrenage", "claude-code-workflows": "noeuds", "appmixer": "curseurs", "onzer": "vinyle",
+    "gosaver": "relief", "lysto": "reprise", "pokerogue-bot": "neurones", "gridrunner": "grille",
+}
+
+# Texte long des vitrines (les projets montrés avec un GIF).
+VITRINES = {
+    "rouages": "Clockwork tower defense in 3D, built in five days by a team of AI agents: Claude Code as project "
+               "lead, Codex writing code from one-page briefs, Gemini on art direction and 3D.",
+    "onzer": "100 % local, offline music player with an on-device recommendation engine that learns from your "
+             "listening. No account, no cloud.",
+    "gosaver": "A storage atlas for macOS: your disk drawn as a relief map you can explore, clean up and migrate, "
+               "region by region.",
+    "gridrunner": "Hacker-terminal web game: a virtual file system, a command parser with tab completion and a "
+                  "five-mission campaign. Zero dependencies, playable in the browser.",
+}
+
+
+def motif(c: dict, nom: str) -> str:
+    """Le dessin central d'un carreau de 64×64, au trait, avec une touche d'accent."""
+    e, a, p = c["encre"], c["accent"], c["papier_carreau"]
+    t = f'fill="none" stroke="{e}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"'
+    if nom == "engrenage":
+        dents = "".join(f'<rect x="29.5" y="12" width="5" height="7" rx="1" fill="{e}" transform="rotate({k * 45} 32 32)"/>'
+                        for k in range(8))
+        return dents + f'<circle cx="32" cy="32" r="12" {t}/><circle cx="32" cy="32" r="4.5" fill="{a}"/>'
+    if nom == "curseurs":
+        s = "".join(f'<line x1="{x}" y1="14" x2="{x}" y2="50" {t}/>' for x in (21, 32, 43))
+        return s + "".join(f'<rect x="{x - 5.5}" y="{y - 3.5}" width="11" height="7" rx="3" fill="{a if k == 1 else e}"/>'
+                           for k, (x, y) in enumerate([(21, 38), (32, 22), (43, 31)]))
+    if nom == "vinyle":
+        return (f'<circle cx="32" cy="32" r="17" {t}/><circle cx="32" cy="32" r="12" {t} stroke-opacity=".55"/>'
+                f'<circle cx="32" cy="32" r="7" {t} stroke-opacity=".55"/><circle cx="32" cy="32" r="3" fill="{a}"/>'
+                f'<path d="M45 14 L50 19" {t}/>')
+    if nom == "relief":
+        return (f'<path d="M14 36 C16 22 30 14 42 18 C52 22 52 38 44 46 C34 54 16 50 14 36 Z" {t}/>'
+                f'<path d="M21 35 C22 26 31 21 39 24 C45 27 45 37 40 41 C33 46 22 43 21 35 Z" {t} stroke-opacity=".7"/>'
+                f'<path d="M28 34 C28 30 32 28 35 29 C38 31 37 35 35 37 C32 39 28 37 28 34 Z" {t} stroke-opacity=".5"/>'
+                f'<circle cx="33" cy="33" r="2.2" fill="{a}"/>')
+    if nom == "reprise":
+        return (f'<path d="M45 24 A15 15 0 1 0 47 34" {t}/><path d="M46 16 L46 25 L37 25" {t}/>'
+                f'<path d="M28 25 L39 32 L28 39 Z" fill="{a}"/>')
+    if nom == "neurones":
+        couches = [[(16, 24), (16, 40)], [(32, 16), (32, 32), (32, 48)], [(48, 26), (48, 38)]]
+        liens = "".join(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{e}" stroke-opacity=".45" stroke-width="1.3"/>'
+                        for g, d in zip(couches, couches[1:]) for x1, y1 in g for x2, y2 in d)
+        noeuds = "".join(f'<circle cx="{x}" cy="{y}" r="4" fill="{a if (x, y) == (48, 26) else p}" stroke="{e}" stroke-width="2"/>'
+                         for couche in couches for x, y in couche)
+        return liens + noeuds
+    if nom == "grille":
+        g = "".join(f'<rect x="{15 + i * 9}" y="{15 + j * 9}" width="7" height="7" rx="1" fill="none" stroke="{e}" '
+                    f'stroke-opacity=".5" stroke-width="1.3"/>' for i in range(4) for j in range(4))
+        return g + f'<rect x="33" y="33" width="7" height="7" rx="1" fill="{a}"/><path d="M17 51 l4 -3 l-4 -3" {t}/>'
+    # « noeuds » : un pôle relié à trois agents
+    return (f'<line x1="32" y1="32" x2="17" y2="19" {t}/><line x1="32" y1="32" x2="47" y2="19" {t}/>'
+            f'<line x1="32" y1="32" x2="32" y2="50" {t}/><circle cx="17" cy="19" r="4.5" fill="{p}" stroke="{e}" stroke-width="2"/>'
+            f'<circle cx="47" cy="19" r="4.5" fill="{p}" stroke="{e}" stroke-width="2"/>'
+            f'<circle cx="32" cy="50" r="4.5" fill="{p}" stroke="{e}" stroke-width="2"/><circle cx="32" cy="32" r="6" fill="{a}"/>')
+
+
+def carreau_signature(c: dict, nom_motif: str, x: float, y: float, taille: float) -> str:
+    """Le cadre d'azulejo (sans la fleur) avec le motif du projet au centre."""
+    e = c["encre"]
+    cadre = (f'<rect width="64" height="64" fill="{c["papier_carreau"]}"/>'
+             f'<g fill="none" stroke="{e}" stroke-width="1.6" stroke-opacity=".8">'
+             f'<path d="M0 12 A12 12 0 0 0 12 0"/><path d="M52 0 A12 12 0 0 0 64 12"/>'
+             f'<path d="M64 52 A12 12 0 0 0 52 64"/><path d="M12 64 A12 12 0 0 0 0 52"/>'
+             f'<path d="M32 4 L60 32 L32 60 L4 32 Z" stroke-opacity=".22"/></g>'
+             f'<g fill="{e}"><circle cx="0" cy="0" r="4"/><circle cx="64" cy="0" r="4"/>'
+             f'<circle cx="64" cy="64" r="4"/><circle cx="0" cy="64" r="4"/></g>'
+             f'<rect width="64" height="64" fill="none" stroke="{e}" stroke-opacity=".35"/>')
+    return (f'<g class="t" style="animation-delay:.15s"><g transform="translate({x} {y}) scale({taille / 64:.4f})">'
+            f'{cadre}{motif(c, nom_motif)}</g></g>')
+
+
+def _txt(x, y, s, taille, couleur, police=SANS, gras=False):
+    s = s.replace("&", "&amp;")
+    return (f'<text x="{x}" y="{y}" font-family="{police}" font-size="{taille}" fill="{couleur}"'
+            f'{" font-weight=" + chr(34) + "800" + chr(34) if gras else ""}>{s}</text>')
+
+
+def carte_signature(c: dict, fichier: str, nom: str, resume: str, stack: str) -> str:
+    """Petite carte : un grand carreau signature à gauche, le texte à droite."""
+    L, H = 480, 150
+    lignes = wrap(resume, 43)
+    assert len(lignes) <= 3, f"résumé trop long : {nom}"
+    texte = "".join(_txt(148, 72 + k * 20, l, 14.5, c["doux"]) for k, l in enumerate(lignes))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {L} {H}" width="{L}" height="{H}" role="img"
      aria-label="{nom}: {resume.replace('"', "'")} — {stack}">
   <style>{STYLE_COMMUN}</style>
-  <defs>{defs(c)}
-    <clipPath id="arrondi"><rect x="1" y="1" width="{L - 2}" height="{H - 2}" rx="14"/></clipPath>
-    <linearGradient id="fondu" x1="0" x2="1">
-      <stop offset="0" stop-color="{c['papier_carreau']}" stop-opacity="0"/>
-      <stop offset="1" stop-color="{c['papier_carreau']}" stop-opacity="1"/>
-    </linearGradient>
-  </defs>
-  <g clip-path="url(#arrondi)">
-    <rect width="{L}" height="{H}" fill="{c['papier_carreau']}"/>
-    {colonne}
-    <rect x="{col - 26}" width="28" height="{H}" fill="url(#fondu)"/>
-  </g>
-  <rect x="1" y="1" width="{L - 2}" height="{H - 2}" rx="14" fill="none" stroke="{c['encre']}" stroke-opacity=".28"/>
-  <text x="84" y="50" font-family="{SANS}" font-size="24" font-weight="800" fill="{c['texte']}" letter-spacing="-.4">{nom}</text>
-  <text x="{L - 22}" y="48" text-anchor="end" font-family="{MONO}" font-size="18" fill="{c['accent']}">↗</text>
+  <rect x="1" y="1" width="{L - 2}" height="{H - 2}" rx="14" fill="{c['papier_carreau']}" stroke="{c['encre']}" stroke-opacity=".28"/>
+  {carreau_signature(c, MOTIFS[fichier], 20, 20, 110)}
+  {_txt(148, 46, nom, 22, c['texte'], gras=True)}
+  <text x="{L - 20}" y="44" text-anchor="end" font-family="{MONO}" font-size="17" fill="{c['accent']}">↗</text>
   {texte}
-  <text x="84" y="{H - 18}" font-family="{MONO}" font-size="12.5" fill="{c['encre']}">{stack.replace("&", "&amp;")}</text>
+  {_txt(148, H - 18, stack, 12, c['encre'], MONO)}
+</svg>
+'''
+
+
+# Format (largeur / hauteur) de chaque GIF : la carte voisine prend la même hauteur à l'affichage
+# (GIF à 58 % de large, carte à 40 %), d'où une hauteur de carte calculée par projet.
+FORMATS_GIF = {"rouages": 960 / 540, "onzer": 1194 / 764, "gosaver": 972 / 692, "gridrunner": 1280 / 800}
+
+
+def carte_vitrine(c: dict, fichier: str, nom: str, stack: str) -> str:
+    """Grande carte qui accompagne un GIF : carreau signature, titre, texte long, lien."""
+    L = 400
+    H = round(L * 0.58 / (0.40 * FORMATS_GIF[fichier]))
+    lignes = wrap(VITRINES[fichier], 40)
+    assert len(lignes) <= 6, f"texte de vitrine trop long : {nom}"
+    texte = "".join(_txt(26, 146 + k * 23, l, 15.5, c["doux"]) for k, l in enumerate(lignes))
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {L} {H}" width="{L}" height="{H}" role="img"
+     aria-label="{nom}: {VITRINES[fichier].replace('"', "'")} — {stack}">
+  <style>{STYLE_COMMUN}</style>
+  <rect x="1" y="1" width="{L - 2}" height="{H - 2}" rx="14" fill="{c['papier_carreau']}" stroke="{c['encre']}" stroke-opacity=".28"/>
+  {carreau_signature(c, MOTIFS[fichier], 24, 24, 84)}
+  {_txt(126, 62, nom, 27, c['texte'], gras=True)}
+  {_txt(127, 88, stack, 12.5, c['encre'], MONO)}
+  <line x1="26" y1="124" x2="{L - 26}" y2="124" stroke="{c['encre']}" stroke-opacity=".18"/>
+  {texte}
+  {_txt(26, H - 24, "view the repository ↗", 13, c['accent'], MONO)}
 </svg>
 '''
 
@@ -285,6 +382,8 @@ if __name__ == "__main__":
     for theme, c in THEMES.items():
         (ICI / f"frise-{theme}.svg").write_text(frise(c), encoding="utf-8")
         (ICI / f"methode-{theme}.svg").write_text(methode(c, theme), encoding="utf-8")
-        for fichier, nom, _lien, resume, stack, accent in PROJETS:
-            (ICI / "cards" / f"{fichier}-{theme}.svg").write_text(carte(c, nom, resume, stack, accent), encoding="utf-8")
-    print(f"{2 * (2 + len(PROJETS))} visuels écrits")
+        for fichier, nom, _lien, resume, stack, _accent in PROJETS:
+            (ICI / "cards" / f"{fichier}-{theme}.svg").write_text(carte_signature(c, fichier, nom, resume, stack), encoding="utf-8")
+            if fichier in VITRINES:
+                (ICI / "cards" / f"{fichier}-vitrine-{theme}.svg").write_text(carte_vitrine(c, fichier, nom, stack), encoding="utf-8")
+    print("visuels écrits")
